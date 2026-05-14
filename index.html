@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TabMaster Pro — Tab Manager for Chrome</title>
+  <meta name="description" content="Organize your Chrome tabs with workspaces. Save sessions, search instantly, and restore your work in one click. Free to install.">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --purple: #7c3aed;
+      --indigo: #4f46e5;
+      --bg: #0a0a18;
+      --bg2: #0f0f22;
+      --bg3: #13132b;
+      --border: #1e1e3a;
+      --text: #e2e2f0;
+      --muted: #6666a0;
+      --faint: #2a2a50;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(10,10,24,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .nav-logo svg { flex-shrink: 0; }
+
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a { font-size: 14px; color: var(--muted); transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      padding: 8px 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all .2s;
+    }
+    .btn-ghost:hover { border-color: var(--purple); color: var(--text); }
+
+    .btn-primary {
+      padding: 9px 20px;
+      background: linear-gradient(135deg, var(--purple), var(--indigo));
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+      transition: opacity .2s;
+    }
+    .btn-primary:hover { opacity: .88; }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 100px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -100px; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 500px;
+      background: radial-gradient(ellipse, rgba(124,58,237,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(124,58,237,.12);
+      border: 1px solid rgba(124,58,237,.3);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #a78bfa;
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 20px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #a78bfa, #818cf8, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 40px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      transition: all .2s;
+    }
+
+    .btn-hero-primary {
+      background: linear-gradient(135deg, var(--purple), var(--indigo));
+      color: white;
+      box-shadow: 0 8px 32px rgba(124,58,237,.35);
+    }
+    .btn-hero-primary:hover { opacity: .88; transform: translateY(-1px); }
+
+    .btn-hero-secondary {
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-hero-secondary:hover { border-color: var(--purple); color: var(--text); }
+
+    .hero-note { font-size: 12px; color: #44446a; }
+
+    /* Popup mockup */
+    .hero-mockup {
+      margin: 60px auto 0;
+      max-width: 380px;
+      background: var(--bg3);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0,0,0,.6), 0 0 0 1px rgba(124,58,237,.1);
+    }
+
+    .mockup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #13132b, #0f1630);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mockup-logo { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+
+    .mockup-badge {
+      padding: 2px 8px;
+      background: var(--faint);
+      border-radius: 20px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .mockup-upgrade {
+      padding: 5px 12px;
+      background: linear-gradient(135deg, var(--purple), var(--indigo));
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .mockup-body { padding: 12px 14px; }
+
+    .mockup-search {
+      width: 100%;
+      padding: 8px 12px;
+      background: #0f0f1e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: #44446a;
+      margin-bottom: 12px;
+    }
+
+    .mockup-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: #44446a;
+      margin-bottom: 6px;
+    }
+
+    .mockup-tabs { display: flex; flex-direction: column; gap: 3px; margin-bottom: 12px; }
+
+    .mockup-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      background: #0f0f1e;
+      border-radius: 7px;
+      font-size: 11.5px;
+      color: #c0c0d8;
+      border: 1px solid transparent;
+    }
+
+    .mockup-tab.active { border-color: rgba(124,58,237,.4); background: #1a1740; }
+    .mockup-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+    .mockup-workspaces { display: flex; flex-direction: column; gap: 4px; }
+
+    .mockup-ws {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #0f0f1e;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: #c0c0d8;
+    }
+
+    .ws-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .ws-count { margin-left: auto; font-size: 10px; color: #44446a; background: var(--faint); padding: 1px 7px; border-radius: 20px; }
+
+    .mockup-limit {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #0f0f1e;
+      border-radius: 7px;
+      border: 1px dashed rgba(124,58,237,.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #44446a;
+    }
+
+    .mockup-mini-btn {
+      padding: 3px 9px;
+      background: linear-gradient(135deg, var(--purple), var(--indigo));
+      border-radius: 5px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: white;
+    }
+
+    /* ── FEATURES ── */
+    .section { padding: 96px 24px; }
+    .section-center { text-align: center; }
+
+    .section-tag {
+      display: inline-block;
+      padding: 5px 14px;
+      background: rgba(124,58,237,.1);
+      border: 1px solid rgba(124,58,237,.25);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #a78bfa;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 14px;
+    }
+
+    .section-sub { font-size: 17px; color: var(--muted); max-width: 500px; margin: 0 auto 60px; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      padding: 28px;
+      background: var(--bg3);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      transition: border-color .2s, transform .2s;
+    }
+
+    .feature-card:hover { border-color: rgba(124,58,237,.4); transform: translateY(-2px); }
+
+    .feature-icon {
+      width: 48px; height: 48px;
+      background: rgba(124,58,237,.12);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    .feature-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p  { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* ── PLANS ── */
+    .plans-section { background: var(--bg2); }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 560px) { .plans-grid { grid-template-columns: 1fr; } }
+
+    .plan-card {
+      padding: 32px;
+      background: var(--bg3);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .plan-card.featured {
+      border-color: rgba(124,58,237,.5);
+      background: linear-gradient(160deg, #1a1040, #13132b);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plan-card.featured::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(124,58,237,.2), transparent 70%);
+    }
+
+    .plan-name { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 12px; }
+    .plan-card.featured .plan-name { color: #a78bfa; }
+
+    .plan-price { margin-bottom: 24px; }
+    .plan-price .amount { font-size: 44px; font-weight: 900; letter-spacing: -2px; }
+    .plan-price .period { font-size: 15px; color: var(--muted); }
+
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .plan-features li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #c0c0d8; }
+    .plan-features li .check { color: var(--purple); font-weight: 700; font-size: 15px; }
+    .plan-features li .lock { color: #33334a; }
+
+    .plan-btn {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all .2s;
+    }
+
+    .plan-btn-free { border: 1px solid var(--border); color: var(--muted); }
+    .plan-btn-free:hover { border-color: var(--purple); color: var(--text); }
+
+    .plan-btn-pro {
+      background: linear-gradient(135deg, var(--purple), var(--indigo));
+      color: white;
+      box-shadow: 0 4px 20px rgba(124,58,237,.3);
+    }
+    .plan-btn-pro:hover { opacity: .88; }
+
+    /* ── HOW IT WORKS ── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 30px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .step { text-align: center; }
+
+    .step-num {
+      width: 50px; height: 50px;
+      background: rgba(124,58,237,.12);
+      border: 1px solid rgba(124,58,237,.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #a78bfa;
+      margin: 0 auto 16px;
+    }
+
+    .step h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .step p  { font-size: 14px; color: var(--muted); }
+    .step code {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      color: #a78bfa;
+    }
+
+    /* ── PRIVACY ── */
+    .privacy-section {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .privacy-section h2 { font-size: 28px; margin-bottom: 24px; }
+
+    .privacy-section h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #a78bfa;
+      margin: 24px 0 8px;
+    }
+
+    .privacy-section p, .privacy-section li {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .privacy-section ul { padding-left: 20px; }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      text-align: center;
+      padding: 96px 24px;
+      background: linear-gradient(160deg, #110e2a, #0d0d1a);
+      border-top: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-banner::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse, rgba(124,58,237,.15) 0%, transparent 70%);
+    }
+
+    .cta-banner h2 { font-size: clamp(26px, 4vw, 42px); margin-bottom: 14px; }
+    .cta-banner p  { font-size: 17px; color: var(--muted); margin-bottom: 36px; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 32px 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-logo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 13px; color: var(--muted); transition: color .2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    .footer-copy { font-size: 12px; color: #33334a; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect width="26" height="26" rx="7" fill="url(#ng)"/>
+      <rect x="5" y="7" width="16" height="3" rx="1.5" fill="white"/>
+      <rect x="5" y="12" width="12" height="3" rx="1.5" fill="white" opacity=".65"/>
+      <rect x="5" y="17" width="8" height="3" rx="1.5" fill="white" opacity=".35"/>
+      <defs>
+        <linearGradient id="ng" x1="0" y1="0" x2="26" y2="26">
+          <stop stop-color="#7c3aed"/>
+          <stop offset="1" stop-color="#4f46e5"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    TabMaster Pro
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#plans">Pricing</a>
+    <a href="#install">Install</a>
+    <a href="#privacy">Privacy</a>
+  </div>
+  <div class="nav-cta">
+    <a href="#plans" class="btn-ghost">View plans</a>
+    <a href="https://digitalbeastak57.lemonsqueezy.com/checkout/buy/8a21c77b-7083-4f73-97cc-599a51cf8e43" class="btn-primary" target="_blank">Get Pro ⚡</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">⚡ Chrome Extension — Free to install</div>
+  <h1>Stop losing tabs.<br><span class="gradient-text">Start organizing.</span></h1>
+  <p>TabMaster Pro brings workspaces to Chrome. Save your sessions, find any tab instantly, and restore your work in one click.</p>
+  <div class="hero-buttons">
+    <a href="#install" class="btn-hero btn-hero-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v14m-6-6 6 6 6-6"/><path d="M4 20h16"/></svg>
+      Install Free
+    </a>
+    <a href="https://digitalbeastak57.lemonsqueezy.com/checkout/buy/8a21c77b-7083-4f73-97cc-599a51cf8e43" class="btn-hero btn-hero-secondary" target="_blank">
+      Get Pro — $4.99/mo
+    </a>
+  </div>
+  <p class="hero-note">Free forever · No account required · Works on Chrome</p>
+
+  <!-- Mockup -->
+  <div class="hero-mockup">
+    <div class="mockup-header">
+      <div class="mockup-logo">
+        <svg width="20" height="20" viewBox="0 0 26 26" fill="none">
+          <rect width="26" height="26" rx="7" fill="url(#mg)"/>
+          <rect x="5" y="7" width="16" height="3" rx="1.5" fill="white"/>
+          <rect x="5" y="12" width="12" height="3" rx="1.5" fill="white" opacity=".65"/>
+          <rect x="5" y="17" width="8" height="3" rx="1.5" fill="white" opacity=".35"/>
+          <defs><linearGradient id="mg" x1="0" y1="0" x2="26" y2="26"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+        </svg>
+        TabMaster
+        <span class="mockup-badge">FREE</span>
+      </div>
+      <span class="mockup-upgrade">⚡ Upgrade</span>
+    </div>
+    <div class="mockup-body">
+      <div class="mockup-search">Search tabs...</div>
+      <div class="mockup-label">Open tabs &nbsp; <span style="background:#1e1e3a;color:#6666a0;padding:1px 7px;border-radius:10px;font-size:9px;">8</span></div>
+      <div class="mockup-tabs">
+        <div class="mockup-tab active">
+          <div class="mockup-dot" style="background:#4ade8066"></div>
+          Lemon Squeezy — Dashboard
+        </div>
+        <div class="mockup-tab">
+          <div class="mockup-dot" style="background:#f8717166"></div>
+          Chrome Web Store Developer
+        </div>
+        <div class="mockup-tab">
+          <div class="mockup-dot" style="background:#60a5fa66"></div>
+          Figma — Design file
+        </div>
+      </div>
+      <div class="mockup-label" style="margin-top:10px">Workspaces</div>
+      <div class="mockup-workspaces">
+        <div class="mockup-ws">
+          <div class="ws-dot" style="background:#7c3aed"></div>
+          Startup Project
+          <span class="ws-count">6 tabs</span>
+        </div>
+        <div class="mockup-ws">
+          <div class="ws-dot" style="background:#0ea5e9"></div>
+          Research
+          <span class="ws-count">4 tabs</span>
+        </div>
+      </div>
+      <div class="mockup-limit">
+        🔒 Free limit: 2 workspaces
+        <span class="mockup-mini-btn">Unlock</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section section-center" id="features">
+  <div class="section-tag">Features</div>
+  <h2>Everything you need to<br><span class="gradient-text">tame your tabs</span></h2>
+  <p class="section-sub">Built for people who live in their browser. Simple, fast, and always in reach.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🗂️</div>
+      <h3>Workspaces</h3>
+      <p>Group tabs by project. Save your current session as a named workspace and restore it anytime.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <h3>Instant Search</h3>
+      <p>Find any open tab by title or URL in milliseconds. No more scrolling through dozens of tabs.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">↩️</div>
+      <h3>Session Restore</h3>
+      <p>Lost your tabs? Restore an entire workspace with one click. Your work is always safe.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>One-Click Close</h3>
+      <p>Close any tab directly from the popup without switching to it first. Stay in your flow.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section class="section section-center plans-section" id="plans">
+  <div class="section-tag">Pricing</div>
+  <h2>Simple, transparent <span class="gradient-text">pricing</span></h2>
+  <p class="section-sub">Start free, upgrade when you need more.</p>
+  <div class="plans-grid">
+    <div class="plan-card">
+      <div class="plan-name">Free</div>
+      <div class="plan-price">
+        <span class="amount">$0</span>
+        <span class="period"> forever</span>
+      </div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> View all open tabs</li>
+        <li><span class="check">✓</span> Instant tab search</li>
+        <li><span class="check">✓</span> Close tabs from popup</li>
+        <li><span class="check">✓</span> Up to 2 workspaces</li>
+        <li><span class="lock">—</span> <span style="color:#33334a">Unlimited workspaces</span></li>
+        <li><span class="lock">—</span> <span style="color:#33334a">Priority support</span></li>
+      </ul>
+      <a href="#install" class="plan-btn plan-btn-free">Install Free</a>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-name">Pro</div>
+      <div class="plan-price">
+        <span class="amount">$4.99</span>
+        <span class="period">/month</span>
+      </div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> View all open tabs</li>
+        <li><span class="check">✓</span> Instant tab search</li>
+        <li><span class="check">✓</span> Close tabs from popup</li>
+        <li><span class="check">✓</span> <strong>Unlimited workspaces</strong></li>
+        <li><span class="check">✓</span> Save &amp; restore sessions</li>
+        <li><span class="check">✓</span> Priority support</li>
+      </ul>
+      <a href="https://digitalbeastak57.lemonsqueezy.com/checkout/buy/8a21c77b-7083-4f73-97cc-599a51cf8e43" class="plan-btn plan-btn-pro" target="_blank">Get Pro ⚡</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW TO INSTALL -->
+<section class="section section-center" id="install">
+  <div class="section-tag">Installation</div>
+  <h2>Up and running in <span class="gradient-text">2 minutes</span></h2>
+  <p class="section-sub">No developer skills needed. Just Chrome.</p>
+  <div class="steps-grid">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Download</h3>
+      <p>Download the extension ZIP file from this page and unzip it to any folder on your computer.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Open Extensions</h3>
+      <p>Open Chrome and go to <code>chrome://extensions</code>. Enable <strong>Developer mode</strong> in the top-right corner.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Load &amp; Use</h3>
+      <p>Click <strong>"Load unpacked"</strong> and select the unzipped folder. The TabMaster icon appears in your toolbar instantly.</p>
+    </div>
+  </div>
+  <div style="margin-top:48px">
+    <a href="https://digitalbeastak57.lemonsqueezy.com/checkout/buy/8a21c77b-7083-4f73-97cc-599a51cf8e43" class="btn-hero btn-hero-primary" target="_blank" style="display:inline-flex">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v14m-6-6 6 6 6-6"/><path d="M4 20h16"/></svg>
+      Download TabMaster Pro
+    </a>
+  </div>
+</section>
+
+<!-- PRIVACY -->
+<section id="privacy">
+  <div class="privacy-section">
+    <div class="section-tag">Privacy</div>
+    <h2>Privacy Policy</h2>
+    <p>Last updated: May 2026</p>
+
+    <h3>What data we collect</h3>
+    <p>TabMaster Pro accesses the following browser data:</p>
+    <ul>
+      <li><strong>Tab information</strong> (title, URL, favicon) — only to display your open tabs inside the extension popup.</li>
+      <li><strong>Workspaces you create</strong> — stored locally in your browser using Chrome's <code>storage.local</code> API.</li>
+      <li><strong>License key</strong> — stored locally to remember your Pro activation status.</li>
+    </ul>
+
+    <h3>What we do NOT collect</h3>
+    <ul>
+      <li>We do not send any browsing data to external servers.</li>
+      <li>We do not track your browsing history.</li>
+      <li>We do not use analytics or advertising SDKs.</li>
+      <li>We do not sell or share any data with third parties.</li>
+    </ul>
+
+    <h3>Data storage</h3>
+    <p>All data (workspaces, settings, license key) is stored exclusively on your local device using the Chrome Storage API. It never leaves your browser.</p>
+
+    <h3>Permissions used</h3>
+    <ul>
+      <li><code>tabs</code> — to read the list of open tabs in the current window.</li>
+      <li><code>storage</code> — to save your workspaces and settings locally.</li>
+      <li><code>activeTab</code> — to switch to a tab when you click it in the popup.</li>
+    </ul>
+
+    <h3>Contact</h3>
+    <p>Questions? Email us at: <a href="mailto:ggeissbuhler.2@gmail.com" style="color:#a78bfa">ggeissbuhler.2@gmail.com</a></p>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="cta-banner">
+  <h2>Take control of your tabs <span class="gradient-text">today</span></h2>
+  <p>Join people who stopped drowning in browser tabs.</p>
+  <a href="https://digitalbeastak57.lemonsqueezy.com/checkout/buy/8a21c77b-7083-4f73-97cc-599a51cf8e43" class="btn-hero btn-hero-primary" target="_blank" style="display:inline-flex">
+    Get TabMaster Pro — $4.99/mo ⚡
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <svg width="22" height="22" viewBox="0 0 26 26" fill="none">
+      <rect width="26" height="26" rx="7" fill="url(#fg)"/>
+      <rect x="5" y="7" width="16" height="3" rx="1.5" fill="white"/>
+      <rect x="5" y="12" width="12" height="3" rx="1.5" fill="white" opacity=".65"/>
+      <rect x="5" y="17" width="8" height="3" rx="1.5" fill="white" opacity=".35"/>
+      <defs><linearGradient id="fg" x1="0" y1="0" x2="26" y2="26"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+    </svg>
+    TabMaster Pro
+  </div>
+  <div class="footer-links">
+    <a href="#features">Features</a>
+    <a href="#plans">Pricing</a>
+    <a href="#install">Install</a>
+    <a href="#privacy">Privacy Policy</a>
+    <a href="mailto:ggeissbuhler.2@gmail.com">Contact</a>
+  </div>
+  <div class="footer-copy">© 2026 TabMaster Pro. All rights reserved.</div>
+</footer>
+
+</body>
+</html>
